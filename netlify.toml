@@ -4,7 +4,20 @@ publish = "public"
 [build.environment]
 NODE_VERSION = "24"
 
+# esbuild bundles deps into the function file. The default nft tracer
+# transpiles the ESM entry to CJS but traces deps as ESM, so the deployed
+# bundle misses @netlify/database/dist/main.cjs (the CJS entry) and both
+# functions 502 with Runtime.ImportModuleError. esbuild inlines the
+# resolved module, so the dual-package entry point disappears entirely.
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+from = "/api/*"
+to = "/.netlify/functions/:splat"
+status = 200
+
 [[redirects]]
 from = "/b/*"
-to = "/index.html"
+to = "/.netlify/functions/share/b/:splat"
 status = 200

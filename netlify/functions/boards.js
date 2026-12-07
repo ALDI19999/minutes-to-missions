@@ -7,8 +7,6 @@ import OpenAI from 'openai'
 import { getDatabase } from '@netlify/database'
 import { readNotes, readBoard, extractBoard, hashInput, LIMITS } from '../../lib/parse.js'
 
-export const config = { path: ['/api/boards', '/api/boards/:action', '/api/boards/:action/:id'] }
-
 const MODEL = 'gpt-5-nano'
 const SITE_GENERATE_LIMIT = 500
 const IP_GENERATE_LIMIT = 10
@@ -53,7 +51,10 @@ function isUuid(value) {
 
 async function dbOrNull() {
   try {
-    return await getDatabase()
+    const db = await getDatabase()
+    // @netlify/database v2 has no db.query() — the pg Pool lives on db.pool.
+    // Adapt once here so all call sites keep working.
+    return { ...db, query: (text, params) => db.pool.query(text, params) }
   } catch {
     return null
   }

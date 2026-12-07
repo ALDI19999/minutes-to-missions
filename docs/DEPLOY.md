@@ -86,3 +86,10 @@ Local limits: `/api/boards/*` does not route in this dev runner — use
 on this VM, so publish/wall/get/delete return 503 offline; those paths are
 covered by the live smoke. The share page `/b/:id` is served by the `share`
 function in production; in dev the redirect serves the plain shell instead.
+
+## Status deploy 8 Des 03:3x WIB (deploy ke-6, ID 6b171734e94001fb86761548)
+- Live: https://minutes-to-missions.netlify.app — smoke 11/14 PASS.
+- Perbaikan di commit ini: `node_bundler = "esbuild"` + redirect /api + /b (netlify.toml); adaptor `db.query()` untuk @netlify/database v2 (pool) di boards.js + share.js; SSO login dimatikan (sso_login=false).
+- `NETLIFY_DB_URL` sudah di-set via API ke connection string readonly (satu-satunya yang diekspos API) — SELECT jalan (wall kosong, get 404 benar), tapi publish 500 `permission denied for table daily_limits`. BUTUH: URL read-write dari dashboard (Site → Database) → ganti NETLIFY_DB_URL → redeploy → publish hijau → seed wall (paste sample, generate, Publish to the wall).
+- AI Gateway: 6x production deploy, tapi `OPENAI_API_KEY` tidak ter-inject di function runtime (source=offline). `ai_gateway_disabled: False`, token endpoint `/ai-gateway/token` jalan (akun bisa pakai gateway). BUTUH: cek toggle "AI Features" di dashboard (Site → AI Gateway / Settings) → redeploy → smoke harus `source=gateway`.
+- `netlify env:set` diam-diam gagal di VM ini (CLI menelan 403 scope Pro / 422 secret). Set env HANYA via API langsung: POST /accounts/{account_id}/env?site_id={site_id} body [{"key":..., "is_secret":false, "values":[{"context":"production","value":"..."}]}] (tanpa "scopes").

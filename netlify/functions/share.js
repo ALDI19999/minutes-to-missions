@@ -4,8 +4,6 @@
 
 import { getDatabase } from '@netlify/database'
 
-export const config = { path: ['/b/:id'] }
-
 const SITE_NAME = 'Minutes to Missions'
 
 function escapeHtml(value) {
@@ -57,7 +55,9 @@ export async function handler(event) {
   let description = 'Paste messy meeting notes and get a shareable action board — owners, dates, decisions, and a could-this-have-been-an-email score.'
   if (isUuid) {
     try {
-      const db = await getDatabase()
+      const raw = await getDatabase()
+      // @netlify/database v2 has no db.query() — the pg Pool lives on db.pool.
+      const db = { ...raw, query: (text, params) => raw.pool.query(text, params) }
       const { rows } = await db.query(
         `SELECT board->>'headline' AS headline,
                 board->'actions'->0->>'title' AS top_action,
