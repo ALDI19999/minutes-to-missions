@@ -96,7 +96,11 @@ async function generateWithAI(notes, tone) {
         { role: 'user', content: notes },
       ],
       response_format: { type: 'json_object' },
-      max_completion_tokens: 800,
+      // gpt-5-nano is a reasoning model: with a small token budget it spends
+      // everything on hidden reasoning and returns EMPTY content ("Unexpected
+      // end of JSON input"). Give it room + minimal reasoning effort.
+      max_completion_tokens: 4000,
+      reasoning_effort: 'minimal',
     },
     { timeout: 25_000, maxRetries: 1 },
   )
@@ -257,7 +261,24 @@ async function handleRemove(event, id) {
   }
 }
 
-export async function handler(event) {
+// v2 format (default export): the AI Gateway injects OPENAI_API_KEY /
+// OPENAI_BASE_URL ONLY into v2 functions — v1 `handler(event)` functions get
+// none of them (diagnosed 8 Dec 2026, deploy 6b171a9a: v1 diag all-false,
+// v2 diag openaiKey/openaiBase/gwKey true). The inner handler keeps the
+// v1-style event shape so all logic below stays untouched.
+export default async (req) => {
+  const url = new URL(req.url)
+  const event = {
+    httpMethod: req.method,
+    path: url.pathname,
+    headers: Object.fromEntries([...req.headers.entries()].map(([k, v]) => [k.toLowerCase(), v])),
+    body: req.method === 'GET' || req.method === 'HEAD' ? '' : await req.text(),
+  }
+  const out = await handler(event)
+  return new Response(out.body, { status: out.statusCode, headers: out.headers })
+}
+
+async function handler(event) {
   try {
     // Parse action/id from the path — works for the custom /api/boards/* route
     // in production and for /.netlify/functions/boards/* in local dev.
