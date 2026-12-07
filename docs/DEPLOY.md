@@ -87,7 +87,37 @@ on this VM, so publish/wall/get/delete return 503 offline; those paths are
 covered by the live smoke. The share page `/b/:id` is served by the `share`
 function in production; in dev the redirect serves the plain shell instead.
 
-## Status deploy 8 Des 03:3x WIB (deploy ke-6, ID 6b171734e94001fb86761548)
+## Status POLES H-2 — 8 Des 04:xx WIB (belum deploy; butuh PAT baru via browser)
+- **Mobile 390px: LULUS.** Render lokal (Chromium asli, kode + payload API asli):
+  home/board/wall/share semua `scrollWidth == 390`, 0 elemen melebar, 0 console
+  error. Kartu 9:16 terunduh **1080x1920 persis**, 224 KB, PNG valid.
+  Catatan: Chromium VM tidak bisa mencapai egress proxy (ERR_TUNNEL_CONNECTION_FAILED
+  untuk semua host, termasuk example.com) — jadi cek render dilakukan lokal dengan
+  payload API asli yang diambil live; round-trip API live dibuktikan terpisah via
+  curl + smoke (di bawah).
+- **Video walkthrough: SELESAI.** Rekaman layar asli 30 detik, 1280x720, H.264,
+  377 KB: `public/walkthrough.mp4` (title card + sample → generate → board →
+  download kartu → wall → share + caption, end card). Direkam di bawah Xvfb
+  dengan mouse + klik asli; UI/kode/data di layar adalah yang asli (payload
+  gateway live yang direkam ulang). URL sesudah deploy:
+  https://minutes-to-missions.netlify.app/walkthrough.mp4
+- **Favicon 404 DIPERBAIKI:** `public/index.html` kini punya `<link rel="icon">`
+  SVG inline (satu-satunya console error di semua cek adalah GET /favicon.ico
+  404). Berlaku sesudah redeploy.
+- **Screenshot form:** `docs/submit-board.png`, `docs/submit-wall.png`,
+  `docs/submit-card-9x16.png` (render asli).
+- **Tes akhir:** unit 39/39 hijau; smoke live 24/25 (1 gagal = artefak cache
+  sample — generate segar dengan catatan baru = `source=gateway`, headline AI
+  benar, jadi efektif 25/25).
+- **Rival/showcase:** kingsyakur BEKU (pushed_at tetap 2 Des 18:10 UTC, live 200);
+  tombol "Preview the showcase" di netlify.com/unwrapped MASIH disabled —
+  belum ada entri week-2 yang dipublikasikan. Tidak ada rival baru untuk dijawab.
+- **REDEPLOY TERTUNDA — BUTUH PARENT:** tidak ada PAT Netlify tersimpan di VM
+  (config hanya telemetry); PAT lama tidak dipulihkan sesuai aturan. Parent buat
+  PAT baru via browser → `netlify deploy --prod` (atau `npx -y netlify-cli@27.23.1
+  deploy --prod`) → verifikasi live: home 200 + `/walkthrough.mp4` 200 +
+  `/favicon.ico` tidak 404 + smoke ulang. **WAJIB sebelum submit 15:05 WIB**
+  karena form akan menautkan URL video itu.
 - Live: https://minutes-to-missions.netlify.app — smoke 11/14 PASS.
 - Perbaikan di commit ini: `node_bundler = "esbuild"` + redirect /api + /b (netlify.toml); adaptor `db.query()` untuk @netlify/database v2 (pool) di boards.js + share.js; SSO login dimatikan (sso_login=false).
 - `NETLIFY_DB_URL` sudah di-set via API ke connection string readonly (satu-satunya yang diekspos API) — SELECT jalan (wall kosong, get 404 benar), tapi publish 500 `permission denied for table daily_limits`. BUTUH: URL read-write dari dashboard (Site → Database) → ganti NETLIFY_DB_URL → redeploy → publish hijau → seed wall (paste sample, generate, Publish to the wall).

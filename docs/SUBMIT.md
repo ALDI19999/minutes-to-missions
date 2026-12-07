@@ -23,9 +23,15 @@ the 🚀 pre-submit report. This file is the ready-to-paste package.
   > AI call. Without the gateway there is no board; without the database
   > the app has no memory. An extractive offline parser keeps the app
   > working when the AI is unavailable, and it is labeled as offline.
-- **Screenshot / video:** take a screenshot of a generated board + the wall
-  on the live site before submitting; attach a short Loom walkthrough if
-  time allows (strongly recommended — judges are human).
+- **Screenshot / video:** screenshot of a generated board + the wall are in the
+  repo: `docs/submit-board.png` + `docs/submit-wall.png` (real renders, 8 Des).
+  Video walkthrough (silent screen recording, 30 detik, 1280x720):
+  **https://minutes-to-missions.netlify.app/walkthrough.mp4** — file
+  `public/walkthrough.mp4` in the repo. ⚠️ VIDEO + FAVICON BARU MASUK LIVE
+  SESUDAH REDEPLOY — redeploy dulu (PAT baru via browser) dan cek
+  `/walkthrough.mp4` 200 SEBELUM submit 15:05 WIB, kalau tidak link video 404.
+  Boy bisa rekam ulang versi narasi (Loom + suara) di poles H-2 13 Des bila mau;
+  naskah: sample → generate → board → download kartu 9:16 → wall → share.
 
 ## Pre-submit checklist (all must be green)
 
