@@ -1,0 +1,14 @@
+Weekly sync — product launch
+Dec 8, 2026. Attendees: Maya, Rizky, Dina, Arif.
+
+- Decided: launch date moves to Dec 18, not Dec 11. We need one more week for QA.
+- Maya: finish the onboarding flow by Dec 12 (urgent — blocks the launch).
+- Rizky: draft the launch announcement by Dec 10.
+- Dina: prepare the pricing page update, due Dec 12.
+- Agreed: pricing stays $19/month for launch, no discount.
+- Risk: the payment provider review is still pending — could block checkout.
+- Arif: set up the staging environment by tomorrow.
+- Decided: support will be email-only during launch week.
+- TODO: schedule the launch rehearsal for Dec 16 — Rizky.
+- Blocker: analytics dashboard is broken, Dina is waiting on the vendor.
+- Maya will share the QA checklist with the team today.
