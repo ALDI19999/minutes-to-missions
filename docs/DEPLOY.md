@@ -134,3 +134,17 @@ function in production; in dev the redirect serves the plain shell instead.
 - **Wall ter-seed:** 1 board AI ("Launch date moved to Dec 18; QA delay, pricing locked, and rollout plan set"), share `/b/1788f223-8e5f-4018-b90e-0736bc16929a` HTTP 200. Seed dilakukan via API (generate+publish), bukan browser. Token delete seed tersimpan lokal di `.seed-board.json` (git-ignored, TIDAK di-commit).
 - **Catatan:** token endpoint gateway `GET /sites/{id}/ai-gateway/token` mengembalikan token terikat IP peminta (`mismatched_client_ip` bila dipakai dari IP lain) — token itu TIDAK dipakai oleh fungsi; fungsi memakai inject runtime. Jangan hardcode API key; jangan ubah toggle tim.
 - `netlify env:set` diam-diam gagal di VM ini (CLI menelan 403 scope Pro / 422 secret). Set env HANYA via API langsung: POST /accounts/{account_id}/env?site_id={site_id} body [{"key":..., "is_secret":false, "values":[{"context":"production","value":"..."}]}] (tanpa "scopes").
+
+## Status MAKSIMASI 9 Des 23:14 WIB — commit ed4725d, BELUM LIVE
+- Perbaikan: checklist tersimpan (localStorage), Export/Copy Markdown, upload/drop .txt/.md,
+  draft autosave, hitung karakter, Ctrl+Enter, aria-live, fix bug indeks edit per-kolom,
+  parser offline pecah kalimat, cache tidak lagi menyimpan/menyajikan board offline.
+- Tes: 43/43 hijau (naik dari 39). Push mirror ALDI19999 berhasil (89f574b..ed4725d).
+- Live BELUM berubah: /board-export.js 404, app.js lama — Netlify tidak auto-deploy dari mirror.
+- ALARM: smoke live --require-ai 24/25, source=offline pada catatan unik (AI Gateway tidak
+  menjawab — dugaan kredit/toggle; belum terverifikasi dashboard). Board offline tetap jalan.
+- Showcase live 9 Des: 177 link netlify.app, masih Week 1 (Work tools 0 tampil), entri kita
+  belum tampil; kingsyakur live 200 beku.
+- BUTUH PARENT (browser/PAT Netlify Boy): deploy produksi commit ed4725d + cek kredit/AI
+  Gateway toggle, lalu smoke --require-ai harus source=gateway. Deadline deploy terakhir
+  14 Des 23:59 PT; sesudah itu freeze total.
