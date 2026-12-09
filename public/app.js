@@ -1,5 +1,6 @@
 // Minutes to Missions — frontend. No build step, plain JavaScript.
 'use strict'
+import { boardToMarkdown, progressOf, boardKey } from '/board-export.js'
 
 const app = document.getElementById('app')
 let currentBoard = null
@@ -16,6 +17,24 @@ function esc(value) {
     .replace(/"/g, '&quot;')
 }
 
+function applyChecklist(board, id) {
+  try { const saved = JSON.parse(localStorage.getItem(boardKey(board, id)) || 'null')
+    if (Array.isArray(saved)) board.actions.forEach((a, i) => { if (saved[i]) a.status = saved[i] }) } catch {}
+}
+function saveChecklist(board, id) {
+  try { localStorage.setItem(boardKey(board, id), JSON.stringify(board.actions.map(a => a.status))) } catch {}
+}
+function wireChecklist(board, id, rerender) {
+  app.querySelectorAll('[data-check]').forEach(box => box.addEventListener('change', () => {
+    const a = board.actions[Number(box.dataset.check)]
+    a.status = box.checked ? 'done' : 'todo'; saveChecklist(board, id); rerender()
+  }))
+}
+function downloadText(name, text) {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown' })); a.download = name; a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+}
 async function api(path, options) {
   const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...options })
   const data = await res.json().catch(() => ({}))
@@ -29,17 +48,17 @@ function pill(text, kind) {
 
 function boardHtml(board, views) {
   const cols = { todo: [], doing: [], done: [] }
-  for (const a of board.actions) cols[a.status].push(a)
+  board.actions.forEach((a, idx) => cols[a.status].push({ a, idx }))
   const colHtml = (key, title) => {
     const items = cols[key]
-      .map((a, i) => {
+      .map(({ a, idx: i }) => {
         const meta = []
         if (a.owner) meta.push('<span data-field="owner">👤 ' + esc(a.owner) + '</span>')
         if (a.due) meta.push('<span data-field="due">📅 ' + esc(a.due) + '</span>')
         meta.push(pill(a.priority, a.priority))
         meta.push(pill(a.status, a.status))
         return '<div class="card-item" data-action="' + i + '">' +
-          '<div data-field="title">' + esc(a.title) + '</div>' +
+          '<label class="check"><input type="checkbox" data-check="' + i + '"' + (a.status === 'done' ? ' checked' : '') + '> <span data-field="title">' + esc(a.title) + '</span></label>' +
           '<div class="meta">' + meta.join('') + '</div></div>'
       })
       .join('')
@@ -55,12 +74,14 @@ function boardHtml(board, views) {
     : board.source === 'cache'
       ? 'Served from the generation cache — no AI call needed.'
       : 'The AI is resting — this board was built offline from your notes.'
+  const prog = progressOf(board)
   return '<article class="board">' +
     '<h2 data-field="headline">' + esc(board.headline) + '</h2>' +
     '<div class="meter"><div class="score">' + board.emailScore + '/100</div>' +
     '<div class="bar"><i style="width:' + board.emailScore + '%"></i></div>' +
     '<p>' + esc(board.emailLine) + '</p>' +
     '<p class="hint">Could this meeting have been an email?</p></div>' +
+    '<p class="progress" role="status">' + prog.done + '/' + prog.total + ' missions done (' + prog.pct + '%)</p>' +
     '<div class="columns">' + colHtml('todo', 'To do') + colHtml('doing', 'Doing') + colHtml('done', 'Done') + '</div>' +
     listHtml('Decisions', board.decisions) +
     listHtml('Risks', board.risks) +
@@ -110,7 +131,7 @@ function downloadCard(board) {
   ctx.font = '800 44px system-ui, sans-serif'
   ctx.fillText('Top missions', 80, 950)
   let y = 1020
-  for (const a of board.actions.slice(0, 5)) {
+  for (const a of board.actions.slice(0, 5)) { if (y > 1680) break
     ctx.fillStyle = '#1c2333'
     ctx.font = '700 40px system-ui, sans-serif'
     y = wrapText(ctx, '• ' + a.title, 80, y, 920, 54)
@@ -151,7 +172,9 @@ function renderHome() {
     '<h1>Turn meeting notes into missions.</h1>' +
     '<p class="lede">Paste the messy notes from your last meeting. Get a shareable action board — owners, dates, decisions — plus an honest score for whether it could have been an email.</p>' +
     '<label class="hint" for="notes">Your meeting notes</label>' +
-    '<textarea id="notes" maxlength="20000" placeholder="Paste your meeting notes here…"></textarea>' +
+    '<textarea id="notes" maxlength="20000" placeholder="Paste your meeting notes here… (or drop a .txt/.md file)"></textarea>' +
+    '<div class="row"><label class="upload">Upload notes <input type="file" id="upload" accept=".txt,.md,text/plain,text/markdown"></label>' +
+    '<span class="hint" id="count">0 / 20,000 characters · Ctrl+Enter to generate · draft auto-saved on this device</span></div>' +
     '<div class="row">' +
     '<div class="tone"><label for="tone">Tone</label><select id="tone">' +
     '<option value="concise">Concise</option><option value="detailed">Detailed</option><option value="playful">Playful</option>' +
@@ -159,7 +182,7 @@ function renderHome() {
     '<button class="primary" id="generate">Turn into missions</button>' +
     '<button id="sample">Try a sample meeting</button>' +
     '</div>' +
-    '<p class="status" id="status"></p>' +
+    '<p class="status" id="status" aria-live="polite"></p>' +
     '<div id="board-area"></div>' +
     '<h2>The wall</h2>' +
     '<p class="hint">Boards people chose to publish.</p>' +
@@ -169,10 +192,22 @@ function renderHome() {
   const toneEl = document.getElementById('tone')
   const statusEl = document.getElementById('status')
   const boardArea = document.getElementById('board-area')
+  const countEl = document.getElementById('count')
+  const syncCount = () => { countEl.textContent = notesEl.value.length.toLocaleString() + ' / 20,000 characters · Ctrl+Enter to generate · draft auto-saved on this device'
+    try { localStorage.setItem('m2m:draft', notesEl.value) } catch {} }
+  try { notesEl.value = localStorage.getItem('m2m:draft') || '' } catch {}
+  syncCount(); notesEl.addEventListener('input', syncCount)
+  notesEl.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') generate(false) })
+  const loadFile = async file => { if (!file) return
+    notesEl.value = (await file.text()).slice(0, 20000); syncCount()
+    statusEl.textContent = 'Loaded ' + file.name + '. Hit “Turn into missions”.'; statusEl.className = 'status ok' }
+  document.getElementById('upload').addEventListener('change', e => loadFile(e.target.files[0]))
+  notesEl.addEventListener('dragover', e => e.preventDefault())
+  notesEl.addEventListener('drop', e => { e.preventDefault(); loadFile(e.dataTransfer.files[0]) })
 
   document.getElementById('sample').addEventListener('click', async () => {
     try {
-      notesEl.value = await (await fetch('/sample.txt')).text()
+      notesEl.value = await (await fetch('/sample.txt')).text(); syncCount()
       statusEl.textContent = 'Sample loaded. Hit “Turn into missions”.'
       statusEl.className = 'status ok'
     } catch {
@@ -201,7 +236,7 @@ function renderHome() {
         method: 'POST',
         body: JSON.stringify({ notes, tone: toneEl.value }),
       })
-      currentBoard = data.board
+      currentBoard = data.board; applyChecklist(currentBoard)
       const secs = ((performance.now() - started) / 1000).toFixed(1)
       statusEl.textContent = 'Done in ' + secs + 's (' + data.source + ').'
       statusEl.className = 'status ok'
@@ -221,9 +256,17 @@ function renderHome() {
       '<button id="download">Download card (9:16)</button>' +
       '<button id="regenerate">Regenerate</button>' +
       '<button id="edit">Edit board</button>' +
+      '<button id="export-md">Export Markdown</button>' +
+      '<button id="copy-md">Copy checklist</button>' +
       '</div>' +
       '<p class="status" id="board-status"></p>'
     document.getElementById('download').addEventListener('click', () => downloadCard(currentBoard))
+    document.getElementById('export-md').addEventListener('click', () => { readEditsFromDom(); downloadText('missions.md', boardToMarkdown(currentBoard)) })
+    document.getElementById('copy-md').addEventListener('click', async () => { readEditsFromDom()
+      const st = document.getElementById('board-status')
+      try { await navigator.clipboard.writeText(boardToMarkdown(currentBoard)); st.textContent = 'Checklist copied — paste it anywhere.'; st.className = 'status ok' }
+      catch { st.textContent = 'Copy failed — use Export Markdown.'; st.className = 'status error' } })
+    wireChecklist(currentBoard, null, renderBoardArea)
     document.getElementById('regenerate').addEventListener('click', () => generate(true))
     document.getElementById('edit').addEventListener('click', (e) => {
       editing = !editing
@@ -288,16 +331,19 @@ async function renderShared(id) {
   app.innerHTML = '<p class="status">Opening your board…</p>'
   try {
     const data = await api('/api/boards/get/' + encodeURIComponent(id))
-    currentBoard = data.board
+    currentBoard = data.board; applyChecklist(currentBoard, id)
     const token = mine[id]
     app.innerHTML = boardHtml(currentBoard, data.views) +
       '<div class="row">' +
       '<button id="download">Download card (9:16)</button>' +
+      '<button id="export-md">Export Markdown</button>' +
       '<a href="/"><button>Make your own board</button></a>' +
       (token ? '<button id="remove">Remove this board</button>' : '') +
       '</div>' +
       '<p class="status" id="board-status"></p>'
     document.getElementById('download').addEventListener('click', () => downloadCard(currentBoard))
+    document.getElementById('export-md').addEventListener('click', () => downloadText('missions.md', boardToMarkdown(currentBoard)))
+    wireChecklist(currentBoard, id, () => renderShared(id))
     if (token) {
       document.getElementById('remove').addEventListener('click', async () => {
         const boardStatus = document.getElementById('board-status')

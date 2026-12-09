@@ -11,7 +11,7 @@ the 🚀 pre-submit report. This file is the ready-to-paste package.
 - **Theme:** Work tools
 - **Primitive used:** Netlify AI Gateway + Netlify Database
 - **Live site URL:** https://minutes-to-missions.netlify.app/
-- **Code repo URL:** https://github.com/aldyferdiansyah3-lang/minutes-to-missions
+- **Code repo URL:** https://github.com/ALDI19999/minutes-to-missions
 - **Netlify team slug:** mas-aldie
 - **How does your app use the primitive?**
   > The entire transformation runs on Netlify AI Gateway: one structured call
@@ -27,9 +27,9 @@ the 🚀 pre-submit report. This file is the ready-to-paste package.
   repo: `docs/submit-board.png` + `docs/submit-wall.png` (real renders, 8 Des).
   Video walkthrough (silent screen recording, 30 detik, 1280x720):
   **https://minutes-to-missions.netlify.app/walkthrough.mp4** — file
-  `public/walkthrough.mp4` in the repo. ⚠️ VIDEO + FAVICON BARU MASUK LIVE
-  SESUDAH REDEPLOY — redeploy dulu (PAT baru via browser) dan cek
-  `/walkthrough.mp4` 200 SEBELUM submit 15:05 WIB, kalau tidak link video 404.
+  `public/walkthrough.mp4` in the repo. ✅ TERVERIFIKASI LIVE 8 Des 07:54 WIB:
+  `/walkthrough.mp4` HTTP 200 (377.112 byte), favicon HTTP 200 (15.086 byte)
+  — redeploy sudah jalan (deploy ke-12), peringatan 404 lama TIDAK berlaku lagi.
   Boy bisa rekam ulang versi narasi (Loom + suara) di poles H-2 13 Des bila mau;
   naskah: sample → generate → board → download kartu 9:16 → wall → share.
 

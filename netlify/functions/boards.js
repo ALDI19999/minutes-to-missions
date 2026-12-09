@@ -126,7 +126,7 @@ async function handleGenerate(event) {
         "SELECT board FROM generation_cache WHERE input_hash = $1 AND created_at > now() - interval '24 hours'",
         [inputHash],
       )
-      if (rows.length) return json(200, { board: { ...rows[0].board, source: 'cache' }, source: 'cache' })
+      if (rows.length && rows[0].board.source === 'gateway') return json(200, { board: { ...rows[0].board, source: 'cache' }, source: 'cache' })
     } catch {
       // Cache is best-effort; a cache failure must never block generation.
     }
@@ -159,7 +159,7 @@ async function handleGenerate(event) {
     board = extractBoard(input.notes, input.tone)
     source = 'offline'
   }
-  if (db) {
+  if (db && source === 'gateway') {
     try {
       await db.query(
         `INSERT INTO generation_cache (input_hash, board) VALUES ($1, $2)
