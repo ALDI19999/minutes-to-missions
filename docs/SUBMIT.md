@@ -35,7 +35,7 @@ the 🚀 pre-submit report. This file is the ready-to-paste package.
 
 ## Pre-submit checklist (all must be green)
 
-- [ ] `npm test` — 39/39 green
+- [ ] `npm test` — 43/43 green
 - [ ] Live smoke: `node scripts/smoke.mjs https://minutes-to-missions.netlify.app --require-ai` — 0 FAIL
 - [ ] Wall seeded with at least one published sample board
 - [ ] Mobile check: open the live site on a phone-width viewport, generate a board, download the 9:16 card

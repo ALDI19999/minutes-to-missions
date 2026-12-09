@@ -27,25 +27,26 @@ the 18 Dec announcement.
   with dynamic Open Graph tags; **1080×1920 (9:16)** download card.
 - Generation cache (same notes + tone → no second AI call, 24 h), limits
   10 AI generations/IP/day and 500/site/day, deduped views (one per IP+board+day).
+- Checklist progress (saved locally), Markdown export/copy, .txt/.md upload or drop, draft autosave.
 - Extractive offline fallback parser — a real board from your notes, not a
   generic template.
 
 ## Repo layout
 
 ```
-public/            index.html, app.js, styles.css, sample.txt
+public/            index.html, app.js, board-export.js, styles.css, sample.txt, walkthrough.mp4
 netlify/functions/ boards.js  (generate / publish / wall / get / remove)
                    share.js   (/b/:id — app shell with dynamic OG tags)
 netlify/database/migrations/ 0001_boards.sql
 lib/parse.js       validation + extractive parser + email score (pure, tested)
-scripts/           board.test.mjs (unit tests), smoke.mjs (end-to-end)
+scripts/           board.test.mjs + export.test.mjs (43 unit tests), smoke.mjs (end-to-end)
 docs/              BEDAH.md (championship bedah), DEPLOY.md, SUBMIT.md
 ```
 
 ## Commands
 
 ```bash
-npm test                    # unit tests (39 tests)
+npm test                    # unit tests (43 tests)
 npm run dev                 # netlify dev --offline (port 8888)
 node scripts/smoke.mjs <url> [--require-ai]
 ```
@@ -58,9 +59,9 @@ via the function `config.path`. No local Postgres on this VM, so the offline
 smoke only covers generate (offline fallback); publish/wall/get/delete/dedup
 and `--require-ai` run against the deployed site.
 
-## Status (8 Dec 2026)
+## Status (9 Dec 2026)
 
-- Unit tests: **39/39 green**.
+- Unit tests: **43/43 green** (verified 9 Dec 2026).
 - Offline dev smoke: home 200 (0.03 s warm), generate 200 (0.13 s, offline
   fallback, sample → 6 actions, 3 decisions, 2 risks, clean titles/owners/dates).
 - Deploy: **ready, needs token** — see `docs/DEPLOY.md`.
