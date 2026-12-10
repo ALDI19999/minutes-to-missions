@@ -170,7 +170,7 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
 function renderHome() {
   app.innerHTML =
     '<h1>Turn meeting notes into missions.</h1>' +
-    '<p class="lede">Paste the messy notes from your last meeting. Get a shareable action board — owners, dates, decisions — plus an honest score for whether it could have been an email.</p>' +
+    '<p class="lede">Paste the messy notes from your last meeting. Get a shareable action board — owners, dates, decisions — plus an honest score for whether it could have been an email. <a href="/walkthrough.mp4">Watch the 30-second walkthrough</a>.</p>' +
     '<label class="hint" for="notes">Your meeting notes</label>' +
     '<textarea id="notes" maxlength="20000" placeholder="Paste your meeting notes here… (or drop a .txt/.md file)"></textarea>' +
     '<div class="row"><label class="upload">Upload notes <input type="file" id="upload" accept=".txt,.md,text/plain,text/markdown"></label>' +

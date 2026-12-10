@@ -34,19 +34,19 @@ the 18 Dec announcement.
 ## Repo layout
 
 ```
-public/            index.html, app.js, board-export.js, styles.css, sample.txt, walkthrough.mp4
+public/            index.html, app.js, board-export.js, styles.css, sample.txt, walkthrough.mp4, og.png
 netlify/functions/ boards.js  (generate / publish / wall / get / remove)
                    share.js   (/b/:id — app shell with dynamic OG tags)
 netlify/database/migrations/ 0001_boards.sql
 lib/parse.js       validation + extractive parser + email score (pure, tested)
-scripts/           board.test.mjs + export.test.mjs (43 unit tests), smoke.mjs (end-to-end)
+scripts/           board.test.mjs + export.test.mjs + pack.test.mjs (45 unit tests), smoke.mjs (end-to-end)
 docs/              BEDAH.md (championship bedah), DEPLOY.md, SUBMIT.md
 ```
 
 ## Commands
 
 ```bash
-npm test                    # unit tests (43 tests)
+npm test                    # unit tests (45 tests)
 npm run dev                 # netlify dev --offline (port 8888)
 node scripts/smoke.mjs <url> [--require-ai]
 ```
@@ -61,7 +61,7 @@ and `--require-ai` run against the deployed site.
 
 ## Status (9 Dec 2026)
 
-- Unit tests: **43/43 green** (verified 9 Dec 2026).
+- Unit tests: **45/45 green** (verified 10 Dec 2026).
 - Offline dev smoke: home 200 (0.03 s warm), generate 200 (0.13 s, offline
   fallback, sample → 6 actions, 3 decisions, 2 risks, clean titles/owners/dates).
 - Deploy: **ready, needs token** — see `docs/DEPLOY.md`.
